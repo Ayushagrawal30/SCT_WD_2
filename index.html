@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Stopwatch</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            color: white;
+        }
+
+        .stopwatch-container {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 350px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+        }
+
+        .time-display {
+            font-size: 40px;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .buttons button {
+            padding: 10px 18px;
+            margin: 8px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .start { background: #28a745; color: white; }
+        .pause { background: #ffc107; color: black; }
+        .reset { background: #dc3545; color: white; }
+        .lap   { background: #17a2b8; color: white; }
+
+        .buttons button:hover {
+            transform: scale(1.05);
+            opacity: 0.9;
+        }
+
+        .laps {
+            margin-top: 20px;
+            max-height: 150px;
+            overflow-y: auto;
+            text-align: left;
+            padding: 0 10px;
+        }
+
+        .lap-item {
+            background: rgba(255,255,255,0.1);
+            margin: 5px 0;
+            padding: 6px 10px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="stopwatch-container">
+    <h2>⏱ Stopwatch</h2>
+    <div class="time-display" id="display">00:00:00.000</div>
+
+    <div class="buttons">
+        <button class="start" onclick="startTimer()">Start</button>
+        <button class="pause" onclick="pauseTimer()">Pause</button>
+        <button class="lap" onclick="recordLap()">Lap</button>
+        <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
+
+    <div class="laps" id="laps"></div>
+</div>
+
+<script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+    let lapCount = 0;
+
+    function formatTime(time) {
+        let ms = time % 1000;
+        let sec = Math.floor(time / 1000) % 60;
+        let min = Math.floor(time / (1000 * 60)) % 60;
+        let hr  = Math.floor(time / (1000 * 60 * 60));
+
+        return (
+            (hr < 10 ? "0" + hr : hr) + ":" +
+            (min < 10 ? "0" + min : min) + ":" +
+            (sec < 10 ? "0" + sec : sec) + "." +
+            (ms < 100 ? (ms < 10 ? "00" + ms : "0" + ms) : ms)
+        );
+    }
+
+    function startTimer() {
+        if (!running) {
+            startTime = Date.now() - elapsedTime;
+            timerInterval = setInterval(() => {
+                elapsedTime = Date.now() - startTime;
+                document.getElementById("display").innerText = formatTime(elapsedTime);
+            }, 10);
+            running = true;
+        }
+    }
+
+    function pauseTimer() {
+        clearInterval(timerInterval);
+        running = false;
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        running = false;
+        elapsedTime = 0;
+        lapCount = 0;
+        document.getElementById("display").innerText = "00:00:00.000";
+        document.getElementById("laps").innerHTML = "";
+    }
+
+    function recordLap() {
+        if (!running) return;
+
+        lapCount++;
+        const lapTime = formatTime(elapsedTime);
+
+        const lapItem = document.createElement("div");
+        lapItem.classList.add("lap-item");
+        lapItem.innerText = "Lap " + lapCount + " → " + lapTime;
+
+        document.getElementById("laps").prepend(lapItem);
+    }
+</script>
+
+</body>
+</html>
